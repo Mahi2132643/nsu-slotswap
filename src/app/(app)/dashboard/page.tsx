@@ -65,17 +65,7 @@ export default function DashboardPage() {
     );
   }
 
-  if (routineError) {
-    return (
-      <div className="space-y-6">
-        <PageHeader
-          title="Dashboard"
-          description="Overview of your routine, swap requests, and active cycles."
-        />
-        <ErrorState message={routineError} onRetry={() => window.location.reload()} />
-      </div>
-    );
-  }
+ 
 
   return (
     <div className="space-y-6 text-left">
