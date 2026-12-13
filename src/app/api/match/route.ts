@@ -19,7 +19,6 @@ export const POST = handle(async () => {
     // Skip if any request no longer OPEN (they may have been matched earlier in this loop)
     if (cy.requests.some((r) => r.status !== "OPEN")) continue;
     try {
-      // eslint-disable-next-line no-await-in-loop
       await materializeCycle(cy, settings.confirmationTimeLimitHours);
       matched++;
     } catch {

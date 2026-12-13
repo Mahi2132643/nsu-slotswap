@@ -6,21 +6,19 @@ import { PageHeader } from "@/components/app/PageHeader";
 import { ConfirmDialog } from "@/components/app/ConfirmDialog";
 import { useToast } from "@/components/app/Toast";
 import { SystemSettingsState } from "@/types/admin";
-import { Sliders, Shield, Bell, RotateCcw } from "lucide-react";
+import { Sliders, Shield, RotateCcw } from "lucide-react";
 
 export default function AdminSettingsPage() {
-  const { settings, loading, updateSettings, resetToDefaults } = useAdminSettings();
+  const { settings, updateSettings, resetToDefaults } = useAdminSettings();
   const { toast } = useToast();
 
   const [form, setForm] = useState<SystemSettingsState>(settings);
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
-  const [domainsInput, setDomainsInput] = useState(settings.allowedEmailDomains.join(", "));
 
   // Sync if settings load or update
   React.useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- sync form from loaded settings
     setForm(settings);
-    setDomainsInput(settings.allowedEmailDomains.join(", "));
   }, [settings]);
 
   const isDirty = JSON.stringify(form) !== JSON.stringify(settings);

@@ -2,19 +2,17 @@
 
 import React, { use } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useRequest, useSwaps, useRoutine } from "@/lib/mock/api";
+import { useRequest, useSwaps } from "@/lib/mock/api";
 import { PageHeader } from "@/components/app/PageHeader";
 import { StatusTag } from "@/components/app/StatusTag";
 import { SwapChain } from "@/components/app/SwapChain";
-import { RoutineGrid } from "@/components/app/RoutineGrid";
 import { ConfirmDialog } from "@/components/app/ConfirmDialog";
 import { TableSkeleton } from "@/components/app/Skeleton";
-import { EmptyState, ErrorState } from "@/components/app/StateViews";
+import { EmptyState } from "@/components/app/StateViews";
 import { useToast } from "@/components/app/Toast";
 import { getCourseColor } from "@/lib/mock/colors";
 import { formatRelativeTime } from "@/lib/mock/time";
-import { ArrowRight, Sparkles, Clock, ArrowLeft } from "lucide-react";
+import { Sparkles, ArrowLeft } from "lucide-react";
 
 export default function RequestDetailPage({
   params,
@@ -22,10 +20,8 @@ export default function RequestDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
-  const router = useRouter();
   const { request, loading, cancelRequest, acceptSuggestion } = useRequest(id);
   const { swaps } = useSwaps();
-  const { enrollments } = useRoutine();
   const { toast } = useToast();
 
   const [confirmCancelOpen, setConfirmCancelOpen] = React.useState(false);

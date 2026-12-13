@@ -13,7 +13,7 @@ import { useToast } from "@/components/app/Toast";
 import { Enrollment, Section } from "@/types/domain";
 import { getCourseColor } from "@/lib/mock/colors";
 import { findClashes } from "@/lib/mock/clash";
-import { Plus, ArrowRightLeft, Trash2, AlertCircle } from "lucide-react";
+import { Plus, ArrowRightLeft, Trash2 } from "lucide-react";
 
 export default function RoutinePage() {
   const { enrollments, catalog, loading, error, addEnrollment, removeEnrollment } =

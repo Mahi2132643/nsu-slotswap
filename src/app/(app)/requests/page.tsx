@@ -12,7 +12,7 @@ import { useToast } from "@/components/app/Toast";
 import { getCourseColor } from "@/lib/mock/colors";
 import { formatRelativeTime } from "@/lib/mock/time";
 import { SwapRequest } from "@/types/domain";
-import { Plus, Search, ArrowRight, X, Sparkles } from "lucide-react";
+import { Plus, Search, ArrowRight, Sparkles } from "lucide-react";
 
 export default function RequestsListPage() {
   const { requests, loading, error, cancelRequest } = useRequests();

@@ -14,20 +14,16 @@ import {
   Settings,
   BarChart3,
   ScrollText,
-  UserCheck,
   Menu,
   X,
   ExternalLink,
   LogOut,
-  Mail,
 } from "lucide-react";
 import { formatTimeRemaining } from "@/lib/mock/time";
-import { useToast } from "@/components/app/Toast";
 
 export function AdminSidebar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { toast } = useToast();
   const [realUser, setRealUser] = useState<{ name: string; email: string } | null>(null);
 
   useEffect(() => {
@@ -173,7 +169,6 @@ export function AdminSidebar() {
 
 export function AdminTopBar({ onMenuClick }: { onMenuClick?: () => void }) {
   const router = useRouter();
-  const { toast } = useToast();
   const [menuOpen, setMenuOpen] = useState(false);
   const [realUser, setRealUser] = useState<{ name: string } | null>(null);
   const [activeTerm, setActiveTerm] = useState<{

@@ -2,7 +2,6 @@
 
 import React, { use, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useSwap, useRoutine } from "@/lib/mock/api";
 import { PageHeader } from "@/components/app/PageHeader";
 import { StatusTag } from "@/components/app/StatusTag";
@@ -13,9 +12,7 @@ import { ConfirmDialog } from "@/components/app/ConfirmDialog";
 import { TableSkeleton } from "@/components/app/Skeleton";
 import { EmptyState } from "@/components/app/StateViews";
 import { useToast } from "@/components/app/Toast";
-import { getCourseColor } from "@/lib/mock/colors";
 import { findClashes } from "@/lib/mock/clash";
-import { formatRelativeTime } from "@/lib/mock/time";
 import { ArrowLeft, CheckCircle2, ShieldCheck, AlertCircle, Phone } from "lucide-react";
 
 export default function SwapDetailPage({
@@ -24,7 +21,6 @@ export default function SwapDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
-  const router = useRouter();
   const { swap, loading, confirmSwap, declineSwap } = useSwap(id);
   const { enrollments } = useRoutine();
   const { toast } = useToast();

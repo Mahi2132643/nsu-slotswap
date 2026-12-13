@@ -13,14 +13,10 @@ import { EmptyState } from "@/components/app/StateViews";
 import { useToast } from "@/components/app/Toast";
 import { formatRelativeTime } from "@/lib/mock/time";
 import {
-  ShieldCheck,
   User,
   Smartphone,
   History,
-  Lock,
   Edit2,
-  Trash2,
-  AlertCircle,
 } from "lucide-react";
 
 function UserDetailContent({ id }: { id: string }) {
@@ -30,12 +26,9 @@ function UserDetailContent({ id }: { id: string }) {
 
   const {
     user,
-    userRequests,
-    userSwaps,
     userAudits,
     currentAdmin,
     loading,
-    changeRole,
     suspendUser,
     reactivateUser,
     deleteUser,

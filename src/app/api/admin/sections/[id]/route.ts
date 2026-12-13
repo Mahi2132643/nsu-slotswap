@@ -21,7 +21,7 @@ export const PATCH = handle(async (req: NextRequest, ctx) => {
   if (!before) throw new AppError("NOT_FOUND", 404, "Section not found.");
   const parsed = patchSchema.parse(await req.json());
 
-  const section = await prisma.section.update({ where: { id }, data: parsed });
+  await prisma.section.update({ where: { id }, data: parsed });
   await writeAudit({
     actorId: user.id,
     action: "SECTION_UPDATED",

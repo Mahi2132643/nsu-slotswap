@@ -1,4 +1,4 @@
-import { ClashResult, Enrollment, Section, TimeSlotSchedule } from "@/types/domain";
+import { ClashResult, Enrollment, Section } from "@/types/domain";
 
 /**
  * Pure function: check if a section clashes with existing enrollments.

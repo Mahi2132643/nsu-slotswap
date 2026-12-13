@@ -10,8 +10,7 @@ import { TableSkeleton } from "@/components/app/Skeleton";
 import { EmptyState, ErrorState } from "@/components/app/StateViews";
 import { useToast } from "@/components/app/Toast";
 import { getCourseColor } from "@/lib/mock/colors";
-import { AdminCourse } from "@/types/admin";
-import { Plus, Search, BookOpen } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 
 function CoursesTableContent() {
   const router = useRouter();

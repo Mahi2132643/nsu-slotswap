@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { handle } from "@/lib/api";
 import { requireUser } from "@/lib/auth/guards";
 import { prisma } from "@/lib/prisma";

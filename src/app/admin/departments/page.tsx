@@ -1,15 +1,15 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
+import React, { useState } from "react";
 import { useAdminDepartments } from "@/lib/mock/admin-api";
 import { PageHeader } from "@/components/app/PageHeader";
 import { Drawer } from "@/components/app/Drawer";
 import { TypeToConfirmDialog } from "@/components/admin/TypeToConfirmDialog";
 import { TableSkeleton } from "@/components/app/Skeleton";
-import { EmptyState, ErrorState } from "@/components/app/StateViews";
+import { ErrorState } from "@/components/app/StateViews";
 import { useToast } from "@/components/app/Toast";
 import { Department } from "@/types/admin";
-import { Plus, Edit2, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 
 export default function AdminDepartmentsPage() {
   const {

@@ -13,17 +13,15 @@ import { TableSkeleton } from "@/components/app/Skeleton";
 import { EmptyState } from "@/components/app/StateViews";
 import { useToast } from "@/components/app/Toast";
 import { DayOfWeek, Section, TimeSlotId, TimeSlotSchedule } from "@/types/domain";
-import { DAYS, TIME_SLOTS, getCourseColor } from "@/lib/mock/colors";
-import { Plus, Edit2, Trash2, AlertCircle } from "lucide-react";
+import { DAYS, TIME_SLOTS } from "@/lib/mock/colors";
+import { Plus, Trash2, AlertCircle } from "lucide-react";
 
 function CourseDetailContent({ id }: { id: string }) {
   const router = useRouter();
   const {
     course,
     sections,
-    terms,
     loading,
-    updateCourse,
     deleteCourse,
     addSection,
     updateSection,
@@ -31,9 +29,8 @@ function CourseDetailContent({ id }: { id: string }) {
   } = useAdminCourse(id);
   const { toast } = useToast();
 
-  const [activeTermId, setActiveTermId] = useState("");
   const [activeTermName, setActiveTermName] = useState("Active Term");
-  useEffect(() => { fetch("/api/terms/active").then(r=>r.ok?r.json():null).then(d=>{ if(d?.term){ setActiveTermName(d.term.name); setActiveTermId(d.term.id); }}).catch(()=>{}); }, []);
+  useEffect(() => { fetch("/api/terms/active").then(r=>r.ok?r.json():null).then(d=>{ if(d?.term){ setActiveTermName(d.term.name); }}).catch(()=>{}); }, []);
 
   // Section Form Drawer
   const [sectionDrawerOpen, setSectionDrawerOpen] = useState(false);
@@ -41,7 +38,6 @@ function CourseDetailContent({ id }: { id: string }) {
 
   // Section Form Fields
   const [secNum, setSecNum] = useState(1);
-  const [facultyName, setFacultyName] = useState("");
   const [facultyCode, setFacultyCode] = useState("");
   const [room, setRoom] = useState("");
   const [capacity, setCapacity] = useState(35);
@@ -57,7 +53,6 @@ function CourseDetailContent({ id }: { id: string }) {
   const handleOpenAddSection = () => {
     setEditingSection(null);
     setSecNum(sections.length + 1);
-    setFacultyName("");
     setFacultyCode("");
     setRoom("SAC401");
     setCapacity(35);
@@ -71,7 +66,6 @@ function CourseDetailContent({ id }: { id: string }) {
   const handleOpenEditSection = (s: Section) => {
     setEditingSection(s);
     setSecNum(s.sectionNumber);
-    setFacultyName(s.faculty);
     setFacultyCode(s.faculty);
     setRoom(s.room);
     setCapacity(s.totalSeats);
@@ -163,8 +157,6 @@ function CourseDetailContent({ id }: { id: string }) {
       />
     );
   }
-
-  const color = getCourseColor(course.code);
 
   return (
     <div className="space-y-6 text-left">

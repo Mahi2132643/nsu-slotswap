@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import { ToastProvider } from "@/components/app/Toast";
 import { AdminSidebar, AdminTopBar, AdminMobileDrawer } from "@/components/admin/AdminShell";
-import { Menu } from "lucide-react";
 
 export default function AdminLayout({
   children,

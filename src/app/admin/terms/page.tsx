@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
+import React, { useState } from "react";
 import { useAdminTerms } from "@/lib/mock/admin-api";
 import { PageHeader } from "@/components/app/PageHeader";
 import { Drawer } from "@/components/app/Drawer";
@@ -9,7 +9,7 @@ import { TableSkeleton } from "@/components/app/Skeleton";
 import { ErrorState } from "@/components/app/StateViews";
 import { useToast } from "@/components/app/Toast";
 import { Term } from "@/types/admin";
-import { Plus, Check, Calendar, Power } from "lucide-react";
+import { Plus } from "lucide-react";
 
 export default function AdminTermsPage() {
   const { terms, loading, error, toggleSwapWindow, setActiveTerm, createTerm } =

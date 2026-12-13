@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useState, useEffect } from "react";
+import React, { Suspense, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useProfile } from "@/lib/mock/api";
 import { PageHeader } from "@/components/app/PageHeader";
@@ -13,8 +13,6 @@ import {
   Sliders,
   Shield,
   Smartphone,
-  CheckCircle2,
-  AlertCircle,
   Eye,
   EyeOff,
 } from "lucide-react";

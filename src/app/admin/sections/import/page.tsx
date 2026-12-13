@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/app/PageHeader";
 import { Breadcrumbs } from "@/components/admin/AdminCommon";
 import { ConfirmDialog } from "@/components/app/ConfirmDialog";
@@ -14,29 +13,23 @@ import {
   UploadCloud,
   FileText,
   CheckCircle2,
-  AlertCircle,
   Download,
   ArrowRight,
 } from "lucide-react";
 
 export default function SectionCSVImportPage() {
-  const router = useRouter();
   const { toast } = useToast();
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [csvRaw, setCsvRaw] = useState("");
   const [parsedData, setParsedData] = useState<{
     rows: ImportRow[];
     validCount: number;
     invalidCount: number;
   }>({ rows: [], validCount: 0, invalidCount: 0 });
-
-  const [skipInvalid, setSkipInvalid] = useState(true);
   const [confirmModalOpen, setConfirmModalOpen] = useState(false);
   const [filterErrorsOnly, setFilterErrorsOnly] = useState(false);
 
   const handleProcessText = (text: string) => {
-    setCsvRaw(text);
     const res = parseAndValidateCSV(text);
     setParsedData(res);
     setStep(2);

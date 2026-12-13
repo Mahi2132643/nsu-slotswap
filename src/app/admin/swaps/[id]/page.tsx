@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAdminSwap } from "@/lib/mock/admin-api";
 import { PageHeader } from "@/components/app/PageHeader";
-import { Breadcrumbs, DiffList } from "@/components/admin/AdminCommon";
+import { Breadcrumbs } from "@/components/admin/AdminCommon";
 import { StatusTag } from "@/components/app/StatusTag";
 import { SwapChain } from "@/components/app/SwapChain";
 import { CountdownBar } from "@/components/app/CountdownBar";
@@ -14,7 +14,7 @@ import { TableSkeleton } from "@/components/app/Skeleton";
 import { EmptyState } from "@/components/app/StateViews";
 import { useToast } from "@/components/app/Toast";
 import { formatRelativeTime } from "@/lib/mock/time";
-import { ShieldAlert, CheckCircle2, User, Phone } from "lucide-react";
+import { User } from "lucide-react";
 
 function SwapDetailContent({ id }: { id: string }) {
   const router = useRouter();

@@ -3,7 +3,6 @@ import { handle } from "@/lib/api";
 import { requireUser } from "@/lib/auth/guards";
 import { prisma } from "@/lib/prisma";
 import { checkClashForSwap } from "@/lib/domain/matching";
-import { getSystemSettings } from "@/lib/domain/context";
 import { AppError } from "@/lib/errors";
 
 export const POST = handle(async (req: NextRequest, ctx) => {

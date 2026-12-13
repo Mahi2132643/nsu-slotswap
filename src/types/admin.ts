@@ -1,12 +1,7 @@
 import {
   CourseColor,
   DayOfWeek,
-  RequestStatus,
-  Section,
-  SwapStatus,
   TimeRange,
-  TimeSlotId,
-  TimeSlotSchedule,
   UserSession,
 } from "./domain";
 

@@ -12,7 +12,7 @@ import { EmptyState, ErrorState } from "@/components/app/StateViews";
 import { useToast } from "@/components/app/Toast";
 import { formatTimeRemaining, formatRelativeTime } from "@/lib/mock/time";
 import { SwapChain } from "@/types/domain";
-import { Search, AlertTriangle, ArrowRight } from "lucide-react";
+import { Search } from "lucide-react";
 
 function SwapsTableContent() {
   const router = useRouter();

@@ -9,7 +9,7 @@ import { SectionRow } from "@/components/app/SectionRow";
 import { useToast } from "@/components/app/Toast";
 import { findClashes } from "@/lib/mock/clash";
 import { getCourseColor } from "@/lib/mock/colors";
-import { Section, DayOfWeek, TimeRange } from "@/types/domain";
+import { DayOfWeek, TimeRange } from "@/types/domain";
 
 function NewRequestForm() {
   const router = useRouter();
@@ -115,8 +115,6 @@ function NewRequestForm() {
       </div>
     );
   }
-
-  const holdColor = getCourseColor(heldSection.courseCode);
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8 text-left">

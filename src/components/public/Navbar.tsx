@@ -2,9 +2,9 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Container } from "./Container";
-import { User, LayoutDashboard, LogOut, ShieldCheck } from "lucide-react";
+import { User, LayoutDashboard, LogOut } from "lucide-react";
 
 interface CurrentUser {
   id?: string;
@@ -19,6 +19,7 @@ export function Navbar() {
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
   const pathname = usePathname();
+  const router = useRouter();
 
   useEffect(() => {
     fetch("/api/users/me")
@@ -43,7 +44,8 @@ export function Navbar() {
       await fetch("/api/auth/logout", { method: "POST" });
     } catch {}
     setCurrentUser(null);
-    window.location.href = "/login";
+    router.push("/login");
+    router.refresh();
   };
 
   const navLinks = [
@@ -176,7 +178,7 @@ export function Navbar() {
               <>
                 <Link
                   href="/login"
-                  className="text-sm font-medium text-[#16231F]/80 hover:text-[#16231F]"
+                  className="rounded-[8px] bg-[#1D5B4A] hover:bg-[#164639] text-[#F4F6F3] text-sm font-semibold px-4 py-2 transition shadow-sm"
                 >
                   Login
                 </Link>
@@ -259,7 +261,7 @@ export function Navbar() {
                   <Link
                     href="/login"
                     onClick={() => setOpen(false)}
-                    className="block text-center text-sm py-2 text-[#16231F]/80 hover:text-[#16231F]"
+                    className="block text-center text-sm py-2 rounded-[8px] bg-[#1D5B4A] text-[#F4F6F3] font-semibold"
                   >
                     Login
                   </Link>

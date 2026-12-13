@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useState, useMemo } from "react";
+import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useAdminUsers } from "@/lib/mock/admin-api";
@@ -14,16 +14,8 @@ import { AdminUser } from "@/types/admin";
 import { formatRelativeTime } from "@/lib/mock/time";
 import {
   Search,
-  Filter,
-  MoreVertical,
-  ShieldCheck,
-  UserX,
-  UserCheck,
-  Trash2,
-  LogOut,
   ChevronLeft,
   ChevronRight,
-  ArrowUpDown,
 } from "lucide-react";
 
 function UsersTableContent() {
@@ -73,8 +65,6 @@ function UsersTableContent() {
   const [suspendTarget, setSuspendTarget] = useState<AdminUser | null>(null);
   const [suspendReason, setSuspendReason] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<AdminUser | null>(null);
-  const [logoutTarget, setLogoutTarget] = useState<AdminUser | null>(null);
-
   // Safety checks
   const activeAdminsCount = users.filter((u) => u.role === "ADMIN" && u.status === "ACTIVE").length;
 

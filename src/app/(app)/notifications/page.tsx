@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/app/PageHeader";
 import { TableSkeleton } from "@/components/app/Skeleton";
 import { EmptyState, ErrorState } from "@/components/app/StateViews";
 import { formatRelativeTime } from "@/lib/mock/time";
-import { Check, CheckCheck, Bell } from "lucide-react";
+import { CheckCheck, Bell } from "lucide-react";
 
 export default function NotificationsPage() {
   const { notifications, loading, error, markRead, markAllRead } = useNotifications();

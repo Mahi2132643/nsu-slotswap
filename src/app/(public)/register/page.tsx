@@ -40,7 +40,12 @@ export default function RegisterPage() {
 
   useEffect(() => {
     fetch("/api/departments")
-      .then((res) => res.json())
+      .then(async (res) => {
+        if (!res.ok) {
+          throw new Error(`Failed to load departments (${res.status})`);
+        }
+        return res.json();
+      })
       .then((data) => {
         if (Array.isArray(data)) {
           setDepartments(data);

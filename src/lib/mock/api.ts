@@ -68,7 +68,6 @@ function useAsync<T>(fn: () => Promise<T>, deps: unknown[]) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- deps are caller-controlled
   const refetch = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -84,7 +83,6 @@ function useAsync<T>(fn: () => Promise<T>, deps: unknown[]) {
 
   useEffect(() => {
     refetch();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [refetch]);
 
   return { data, loading, error, refetch };
@@ -148,7 +146,7 @@ export function useRequests() {
     await q.refetch();
   };
 
-  const acceptSuggestion = async (id: string) => {
+  const acceptSuggestion = async (_id: string) => {
     // Suggestions are computed; simply refresh.
     await q.refetch();
   };

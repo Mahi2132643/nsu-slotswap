@@ -12,7 +12,6 @@ import {
   LogOut,
 } from "lucide-react";
 import { useNotifications, useProfile } from "@/lib/mock/api";
-import { useToast } from "./Toast";
 
 export function StudentSidebar() {
   const pathname = usePathname();
@@ -154,7 +153,6 @@ export function StudentTopBar() {
   const router = useRouter();
   const { unreadCount } = useNotifications();
   const { student } = useProfile();
-  const { toast } = useToast();
   const [menuOpen, setMenuOpen] = useState(false);
   const [realUser, setRealUser] = useState<{ name: string } | null>(null);
   const [activeTerm, setActiveTerm] = useState<{

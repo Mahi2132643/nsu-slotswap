@@ -8,10 +8,9 @@ import { StatusTag } from "@/components/app/StatusTag";
 import { Drawer } from "@/components/app/Drawer";
 import { TableSkeleton } from "@/components/app/Skeleton";
 import { EmptyState, ErrorState } from "@/components/app/StateViews";
-import { SwapRequest } from "@/types/domain";
 import { getCourseColor } from "@/lib/mock/colors";
 import { formatRelativeTime } from "@/lib/mock/time";
-import { Search, ArrowRight, User } from "lucide-react";
+import { Search } from "lucide-react";
 
 function RequestsTableContent() {
   const router = useRouter();

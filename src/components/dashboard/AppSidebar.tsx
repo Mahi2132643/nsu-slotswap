@@ -5,10 +5,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
-  CalendarDays,
   ArrowRightLeft,
   Settings,
-  ShieldCheck,
   Users,
   LogOut,
   ChevronRight,

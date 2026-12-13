@@ -9,7 +9,7 @@ import { TableSkeleton } from "@/components/app/Skeleton";
 import { EmptyState, ErrorState } from "@/components/app/StateViews";
 import { getCourseColor } from "@/lib/mock/colors";
 import { formatTimeRemaining, formatRelativeTime } from "@/lib/mock/time";
-import { ArrowRight, Clock, CheckCircle2 } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 export default function SwapsListPage() {
   const { swaps, loading, error } = useSwaps();

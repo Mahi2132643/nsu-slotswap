@@ -8,8 +8,7 @@ import { DiffList } from "@/components/admin/AdminCommon";
 import { TableSkeleton } from "@/components/app/Skeleton";
 import { EmptyState, ErrorState } from "@/components/app/StateViews";
 import { formatRelativeTime } from "@/lib/mock/time";
-import { AuditEntry } from "@/types/admin";
-import { Search, ChevronDown, ChevronUp, ScrollText } from "lucide-react";
+import { Search, ChevronDown, ChevronUp } from "lucide-react";
 
 function AuditLogContent() {
   const router = useRouter();
