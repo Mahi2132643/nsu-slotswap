@@ -55,9 +55,16 @@ export default function RequestDetailPage({
   const holdColor = getCourseColor(request.heldSection.courseCode);
   const matchedSwap = swaps.find((s) => s.id === request.matchedSwapId);
 
-  const handleAcceptSuggestion = () => {
-    acceptSuggestion();
-    toast("Added suggested section to request. Matching cycle found!");
+  const handleAcceptSuggestion = async () => {
+    try {
+      await acceptSuggestion();
+      toast("Added suggested section to request. Matching cycle found!");
+    } catch (err) {
+      toast(
+        err instanceof Error ? err.message : "Failed to accept suggestion",
+        "error"
+      );
+    }
   };
 
   const handleConfirmCancel = () => {

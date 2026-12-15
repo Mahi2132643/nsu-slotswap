@@ -3,6 +3,8 @@ import { z } from "zod";
 import { handle } from "@/lib/api";
 import { requireUser } from "@/lib/auth/guards";
 import { prisma } from "@/lib/prisma";
+import { getSystemSettings } from "@/lib/domain/context";
+import { findUnlockSuggestion } from "@/lib/domain/matching";
 import { requestToDomain } from "@/lib/domain/serialize";
 import { AppError } from "@/lib/errors";
 
@@ -24,7 +26,12 @@ export const GET = handle(async (req: NextRequest, ctx) => {
   const { id } = await ctx!.params;
   const r = await loadRequest(id, user.id);
   if (!r) throw new AppError("NOT_FOUND", 404, "Request not found.");
-  return NextResponse.json(requestToDomain(r));
+  const domain = requestToDomain(r);
+  if (r.status === "OPEN") {
+    const settings = await getSystemSettings();
+    domain.suggestion = await findUnlockSuggestion(r.id, settings.allowMultiWaySwapsGlobally);
+  }
+  return NextResponse.json(domain);
 });
 
 const patchSchema = z.object({

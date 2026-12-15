@@ -146,8 +146,11 @@ export function useRequests() {
     await q.refetch();
   };
 
-  const acceptSuggestion = async (_id: string) => {
-    // Suggestions are computed; simply refresh.
+  const acceptSuggestion = async (id: string) => {
+    const reqItem = q.data?.find((r) => r.id === id);
+    await api.post(`/api/requests/${id}/accept-suggestion`, {
+      sectionId: reqItem?.suggestion?.section.id,
+    });
     await q.refetch();
   };
 
@@ -175,6 +178,9 @@ export function useRequest(id: string) {
       await q.refetch();
     },
     acceptSuggestion: async () => {
+      await api.post(`/api/requests/${id}/accept-suggestion`, {
+        sectionId: q.data?.suggestion?.section.id,
+      });
       await q.refetch();
     },
     refetch: q.refetch,

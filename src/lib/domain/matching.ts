@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/prisma";
+import { sectionToDomain } from "./serialize";
+import type { SwapSuggestion } from "@/types/domain";
 
 export type Slot = { day: string; slot: string };
 
@@ -216,4 +218,142 @@ export async function materializeCycle(
     }
     return chain;
   });
+}
+
+/**
+ * Match-Unlock Suggestion Engine:
+ * For an OPEN request with no active swap cycle, simulate adding one extra
+ * clash-free section of the same course and return the smallest change
+ * (2-way preferred over 3-way) that unlocks a valid clash-free cycle.
+ */
+export async function findUnlockSuggestion(
+  requestId: string,
+  allowMultiWayGlobally = true
+): Promise<SwapSuggestion | undefined> {
+  const req = await prisma.swapRequest.findUnique({
+    where: { id: requestId },
+    include: {
+      heldSection: { include: { course: true, slots: true } },
+      wantedTargets: true,
+    },
+  });
+  if (!req || req.status !== "OPEN") return undefined;
+
+  const alreadyWanted = new Set<string>([
+    req.heldSectionId,
+    ...req.wantedTargets.map((t) => t.sectionId),
+  ]);
+
+  const [courseSections, openRequests] = await Promise.all([
+    prisma.section.findMany({
+      where: { courseId: req.heldSection.courseId, termId: req.termId },
+      include: { course: true, slots: true },
+      orderBy: { sectionNumber: "asc" },
+    }),
+    prisma.swapRequest.findMany({
+      where: {
+        termId: req.termId,
+        status: "OPEN",
+        id: { not: req.id },
+        userId: { not: req.userId },
+        heldSection: { courseId: req.heldSection.courseId },
+      },
+      include: {
+        heldSection: { include: { course: true, slots: true } },
+        wantedTargets: true,
+      },
+    }),
+  ]);
+
+  const holdersOf = new Map<string, typeof openRequests>();
+  for (const r of openRequests) {
+    const list = holdersOf.get(r.heldSectionId) ?? [];
+    list.push(r);
+    holdersOf.set(r.heldSectionId, list);
+  }
+
+  const canMultiWay = req.allowMultiWaySwaps && allowMultiWayGlobally;
+  let threeWayFallback: SwapSuggestion | undefined;
+
+  for (const candidate of courseSections) {
+    if (alreadyWanted.has(candidate.id)) continue;
+
+    // Candidate must be held by at least one other OPEN request
+    const bCandidates = holdersOf.get(candidate.id) ?? [];
+    if (bCandidates.length === 0) continue;
+
+    // Candidate must not clash with the student's own routine
+    const myClash = await checkClashForSwap({
+      userId: req.userId,
+      termId: req.termId,
+      givingSectionId: req.heldSectionId,
+      gettingSectionId: candidate.id,
+    });
+    if (myClash.hasClash) continue;
+
+    // 1. Check if adding `candidate` unlocks a 2-way cycle: req -> B -> req
+    for (const b of bCandidates) {
+      const bWantsMe = b.wantedTargets.some((t) => t.sectionId === req.heldSectionId);
+      if (!bWantsMe) continue;
+
+      const bClash = await checkClashForSwap({
+        userId: b.userId,
+        termId: req.termId,
+        givingSectionId: b.heldSectionId,
+        gettingSectionId: req.heldSectionId,
+      });
+      if (!bClash.hasClash) {
+        return {
+          id: `sug-${req.id}-${candidate.id}`,
+          section: sectionToDomain(candidate),
+          reason: `Accept Sec ${candidate.sectionNumber} as a backup`,
+          matchesInstantlyWithCount: 1,
+        };
+      }
+    }
+
+    // 2. Otherwise check if it unlocks a 3-way cycle: req -> B -> C -> req
+    if (!canMultiWay || threeWayFallback) continue;
+
+    for (const b of bCandidates) {
+      for (const tB of b.wantedTargets) {
+        if (tB.sectionId === req.heldSectionId) continue;
+        const cCandidates = holdersOf.get(tB.sectionId) ?? [];
+        for (const c of cCandidates) {
+          if (c.id === b.id || c.userId === b.userId) continue;
+          const cWantsMe = c.wantedTargets.some((t) => t.sectionId === req.heldSectionId);
+          if (!cWantsMe) continue;
+
+          const [bClash, cClash] = await Promise.all([
+            checkClashForSwap({
+              userId: b.userId,
+              termId: req.termId,
+              givingSectionId: b.heldSectionId,
+              gettingSectionId: c.heldSectionId,
+            }),
+            checkClashForSwap({
+              userId: c.userId,
+              termId: req.termId,
+              givingSectionId: c.heldSectionId,
+              gettingSectionId: req.heldSectionId,
+            }),
+          ]);
+
+          if (!bClash.hasClash && !cClash.hasClash) {
+            threeWayFallback = {
+              id: `sug-${req.id}-${candidate.id}`,
+              section: sectionToDomain(candidate),
+              reason: `Accept Sec ${candidate.sectionNumber} as a backup`,
+              matchesInstantlyWithCount: 2,
+            };
+            break;
+          }
+        }
+        if (threeWayFallback) break;
+      }
+      if (threeWayFallback) break;
+    }
+  }
+
+  return threeWayFallback;
 }

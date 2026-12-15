@@ -4,6 +4,7 @@ import { handle } from "@/lib/api";
 import { requireUser } from "@/lib/auth/guards";
 import { prisma } from "@/lib/prisma";
 import { getActiveTerm, getSystemSettings } from "@/lib/domain/context";
+import { findUnlockSuggestion } from "@/lib/domain/matching";
 import { requestToDomain } from "@/lib/domain/serialize";
 import { AppError } from "@/lib/errors";
 
@@ -24,7 +25,18 @@ export const GET = handle(async (req: NextRequest) => {
     orderBy: { createdAt: "desc" },
   });
 
-  return NextResponse.json(requests.map(requestToDomain));
+  const settings = await getSystemSettings();
+  const items = await Promise.all(
+    requests.map(async (r) => {
+      const domain = requestToDomain(r);
+      if (r.status === "OPEN") {
+        domain.suggestion = await findUnlockSuggestion(r.id, settings.allowMultiWaySwapsGlobally);
+      }
+      return domain;
+    })
+  );
+
+  return NextResponse.json(items);
 });
 
 const createSchema = z.object({
