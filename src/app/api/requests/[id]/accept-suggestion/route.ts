@@ -6,9 +6,8 @@ import { prisma } from "@/lib/prisma";
 import { getSystemSettings } from "@/lib/domain/context";
 import {
   checkClashForSwap,
-  findCycles,
   findUnlockSuggestion,
-  materializeCycle,
+  runMatchingForTerm,
 } from "@/lib/domain/matching";
 import { requestToDomain } from "@/lib/domain/serialize";
 import { AppError } from "@/lib/errors";
@@ -93,17 +92,8 @@ export const POST = handle(async (req: NextRequest, ctx) => {
     });
   });
 
-  // Immediately run cycle matching involving this request
-  const maxChain = settings.allowMultiWaySwapsGlobally ? settings.maxChainLength : 2;
-  const cycles = await findCycles(existing.termId, maxChain);
-  const matchingCycle = cycles.find(
-    (cy) =>
-      cy.requestIds.includes(id) &&
-      cy.requests.every((r) => r.status === "OPEN")
-  );
-  if (matchingCycle) {
-    await materializeCycle(matchingCycle, settings.confirmationTimeLimitHours);
-  }
+  // Immediately run cycle matching for this term
+  await runMatchingForTerm(existing.termId);
 
   const updated = await prisma.swapRequest.findUnique({
     where: { id },

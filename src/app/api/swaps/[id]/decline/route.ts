@@ -3,6 +3,7 @@ import { handle } from "@/lib/api";
 import { requireUser } from "@/lib/auth/guards";
 import { prisma } from "@/lib/prisma";
 import { getSystemSettings } from "@/lib/domain/context";
+import { runMatchingForTerm } from "@/lib/domain/matching";
 import { AppError } from "@/lib/errors";
 
 export const POST = handle(async (req: NextRequest, ctx) => {
@@ -75,6 +76,8 @@ export const POST = handle(async (req: NextRequest, ctx) => {
       });
     }
   });
+
+  await runMatchingForTerm(chain.termId);
 
   return NextResponse.json({ ok: true });
 });

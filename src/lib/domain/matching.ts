@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { getSystemSettings } from "./context";
 import { sectionToDomain } from "./serialize";
 import type { SwapSuggestion } from "@/types/domain";
 
@@ -106,41 +107,79 @@ export async function findCycles(termId: string, maxChainLength = 3) {
   const seen = new Set<string>();
   const key = (ids: string[]) => [...ids].sort().join("|");
 
+  const isLegClashFree = async (
+    legs: Array<{ userId: string; givingSectionId: string; gettingSectionId: string }>
+  ) => {
+    const checks = await Promise.all(
+      legs.map((leg) =>
+        checkClashForSwap({
+          userId: leg.userId,
+          termId,
+          givingSectionId: leg.givingSectionId,
+          gettingSectionId: leg.gettingSectionId,
+        })
+      )
+    );
+    return checks.every((c) => !c.hasClash);
+  };
+
   for (const a of requests) {
     // 2-way: A wants a section held by B, and B wants a section held by A
     for (const tA of a.wantedTargets) {
       const bCandidates = holdersOf.get(tA.sectionId) ?? [];
       for (const b of bCandidates) {
-        if (b.id === a.id) continue;
+        if (b.id === a.id || b.userId === a.userId) continue;
         const bWantsA = b.wantedTargets.some((t) => t.sectionId === a.heldSectionId);
         if (bWantsA) {
           const k = key([a.id, b.id]);
           if (!seen.has(k)) {
             seen.add(k);
-            cycles.push({ type: "TWO_WAY", requestIds: [a.id, b.id] });
+            // Verify clash-free for both legs before proposing
+            const clashFree = await isLegClashFree([
+              { userId: a.userId, givingSectionId: a.heldSectionId, gettingSectionId: b.heldSectionId },
+              { userId: b.userId, givingSectionId: b.heldSectionId, gettingSectionId: a.heldSectionId },
+            ]);
+            if (clashFree) {
+              cycles.push({ type: "TWO_WAY", requestIds: [a.id, b.id] });
+            }
           }
         }
       }
     }
 
-    if (maxChainLength < 3) continue;
+    if (maxChainLength < 3 || !a.allowMultiWaySwaps) continue;
 
     // 3-way: A wants B's section, B wants C's section, C wants A's section
     for (const tA of a.wantedTargets) {
       const bCandidates = holdersOf.get(tA.sectionId) ?? [];
       for (const b of bCandidates) {
-        if (b.id === a.id) continue;
+        if (b.id === a.id || b.userId === a.userId || !b.allowMultiWaySwaps) continue;
         for (const tB of b.wantedTargets) {
           if (tB.sectionId === a.heldSectionId) continue; // that's a 2-way
           const cCandidates = holdersOf.get(tB.sectionId) ?? [];
           for (const c of cCandidates) {
-            if (c.id === a.id || c.id === b.id) continue;
+            if (
+              c.id === a.id ||
+              c.id === b.id ||
+              c.userId === a.userId ||
+              c.userId === b.userId ||
+              !c.allowMultiWaySwaps
+            ) {
+              continue;
+            }
             const cWantsA = c.wantedTargets.some((t) => t.sectionId === a.heldSectionId);
             if (cWantsA) {
               const k = key([a.id, b.id, c.id]);
               if (!seen.has(k)) {
                 seen.add(k);
-                cycles.push({ type: "THREE_WAY", requestIds: [a.id, b.id, c.id] });
+                const clashFree = await isLegClashFree([
+                  { userId: a.userId, givingSectionId: a.heldSectionId, gettingSectionId: b.heldSectionId },
+                  { userId: b.userId, givingSectionId: b.heldSectionId, gettingSectionId: c.heldSectionId },
+                  { userId: c.userId, givingSectionId: c.heldSectionId, gettingSectionId: a.heldSectionId },
+                ]);
+                if (clashFree) {
+                  cycles.push({ type: "THREE_WAY", requestIds: [a.id, b.id, c.id] });
+                }
               }
             }
           }
@@ -356,4 +395,97 @@ export async function findUnlockSuggestion(
   }
 
   return threeWayFallback;
+}
+
+/**
+ * Run cycle detection and materialize any non-overlapping cycles in a term.
+ */
+export async function runMatchingForTerm(termId: string): Promise<number> {
+  const settings = await getSystemSettings();
+  const maxChain = settings.allowMultiWaySwapsGlobally ? settings.maxChainLength : 2;
+  const cycles = await findCycles(termId, maxChain);
+
+  const usedRequestIds = new Set<string>();
+  let matched = 0;
+  for (const cy of cycles) {
+    if (cy.requestIds.some((id) => usedRequestIds.has(id))) continue;
+    try {
+      await materializeCycle(cy, settings.confirmationTimeLimitHours);
+      cy.requestIds.forEach((id) => usedRequestIds.add(id));
+      matched++;
+    } catch {
+      // ignore races
+    }
+  }
+  return matched;
+}
+
+/**
+ * Mark past-due swap chains EXPIRED, reopen their participants' requests,
+ * notify participants, and trigger re-matching for affected terms.
+ */
+export async function expireStaleSwaps(termId?: string): Promise<number> {
+  const now = new Date();
+  const staleChains = await prisma.swapChain.findMany({
+    where: {
+      ...(termId ? { termId } : {}),
+      status: { in: ["AWAITING_CONFIRMATION", "CONFIRMED"] },
+      expiresAt: { lt: now },
+    },
+    include: {
+      course: true,
+      participants: true,
+    },
+  });
+
+  if (staleChains.length === 0) return 0;
+
+  const affectedTerms = new Set<string>();
+
+  for (const chain of staleChains) {
+    affectedTerms.add(chain.termId);
+    await prisma.$transaction(async (tx) => {
+      const updated = await tx.swapChain.updateMany({
+        where: {
+          id: chain.id,
+          status: { in: ["AWAITING_CONFIRMATION", "CONFIRMED"] },
+        },
+        data: {
+          status: "EXPIRED",
+          cancelReason: "Confirmation window expired",
+        },
+      });
+      if (updated.count === 0) return;
+
+      for (const p of chain.participants) {
+        if (p.requestId) {
+          await tx.swapRequest.updateMany({
+            where: { id: p.requestId, matchedSwapId: chain.id },
+            data: { status: "OPEN", matchedSwapId: null },
+          });
+          await tx.swapRequestEvent.create({
+            data: {
+              requestId: p.requestId,
+              event: "Swap chain expired: confirmation window timed out. Request reopened.",
+            },
+          });
+        }
+        await tx.notification.create({
+          data: {
+            userId: p.userId,
+            type: "CHAIN_CANCELLED",
+            title: `${chain.course.code} swap expired`,
+            description: "The confirmation window expired. Your request was reopened automatically.",
+            link: "/requests",
+          },
+        });
+      }
+    });
+  }
+
+  for (const tId of affectedTerms) {
+    await runMatchingForTerm(tId);
+  }
+
+  return staleChains.length;
 }

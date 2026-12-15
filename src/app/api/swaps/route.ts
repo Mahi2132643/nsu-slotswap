@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { handle } from "@/lib/api";
 import { requireUser } from "@/lib/auth/guards";
 import { prisma } from "@/lib/prisma";
+import { expireStaleSwaps } from "@/lib/domain/matching";
 import { swapChainToDomain } from "@/lib/domain/serialize";
 
 const chainInclude = {
@@ -18,6 +19,7 @@ const chainInclude = {
 
 export const GET = handle(async (req: NextRequest) => {
   const { user } = await requireUser();
+  await expireStaleSwaps();
   const status = req.nextUrl.searchParams.get("status")?.trim();
 
   const chains = await prisma.swapChain.findMany({

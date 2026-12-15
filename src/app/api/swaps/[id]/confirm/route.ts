@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { handle } from "@/lib/api";
 import { requireUser } from "@/lib/auth/guards";
 import { prisma } from "@/lib/prisma";
-import { checkClashForSwap } from "@/lib/domain/matching";
+import { checkClashForSwap, expireStaleSwaps } from "@/lib/domain/matching";
 import { AppError } from "@/lib/errors";
 
 export const POST = handle(async (req: NextRequest, ctx) => {
@@ -17,10 +17,11 @@ export const POST = handle(async (req: NextRequest, ctx) => {
 
   const me = chain.participants.find((p) => p.userId === user.id);
   if (!me) throw new AppError("FORBIDDEN", 403, "You are not part of this swap.");
-  if (chain.status !== "AWAITING_CONFIRMATION") {
+  if (chain.status !== "AWAITING_CONFIRMATION" && chain.status !== "CONFIRMED") {
     throw new AppError("CONFLICT", 409, "This swap is no longer awaiting confirmation.");
   }
   if (new Date() > chain.expiresAt) {
+    await expireStaleSwaps(chain.termId);
     throw new AppError("CONFLICT", 409, "This swap has expired.");
   }
   if (me.status === "CONFIRMED") {

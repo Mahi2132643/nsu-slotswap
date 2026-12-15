@@ -4,12 +4,13 @@ import { handle } from "@/lib/api";
 import { requireUser } from "@/lib/auth/guards";
 import { prisma } from "@/lib/prisma";
 import { getActiveTerm, getSystemSettings } from "@/lib/domain/context";
-import { findUnlockSuggestion } from "@/lib/domain/matching";
+import { expireStaleSwaps, findUnlockSuggestion, runMatchingForTerm } from "@/lib/domain/matching";
 import { requestToDomain } from "@/lib/domain/serialize";
 import { AppError } from "@/lib/errors";
 
 export const GET = handle(async (req: NextRequest) => {
   const { user } = await requireUser();
+  await expireStaleSwaps();
   const status = req.nextUrl.searchParams.get("status")?.trim();
 
   const requests = await prisma.swapRequest.findMany({
@@ -121,5 +122,16 @@ export const POST = handle(async (req: NextRequest) => {
     },
   });
 
-  return NextResponse.json(requestToDomain(created), { status: 201 });
+  await runMatchingForTerm(term.id);
+
+  const refreshed = await prisma.swapRequest.findUnique({
+    where: { id: created.id },
+    include: {
+      heldSection: { include: { course: true, slots: true } },
+      wantedTargets: { include: { section: { include: { course: true, slots: true } } } },
+      events: { orderBy: { createdAt: "asc" } },
+    },
+  });
+
+  return NextResponse.json(requestToDomain(refreshed ?? created), { status: 201 });
 });
