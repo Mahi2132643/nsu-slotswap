@@ -9,6 +9,7 @@ export const config = {
     "/swaps/:path*",
     "/notifications/:path*",
     "/profile/:path*",
+    "/complete-profile",
     "/admin/:path*",
     "/login",
     "/register",
@@ -28,7 +29,8 @@ export async function proxy(req: NextRequest) {
     pathname.startsWith("/requests") ||
     pathname.startsWith("/swaps") ||
     pathname.startsWith("/notifications") ||
-    pathname.startsWith("/profile");
+    pathname.startsWith("/profile") ||
+    pathname.startsWith("/complete-profile");
   const isAdminPage = pathname.startsWith("/admin");
 
   // 1. If already logged in and visiting login/register -> redirect to /dashboard

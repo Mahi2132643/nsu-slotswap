@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { ToastProvider } from "@/components/app/Toast";
 import {
   StudentSidebar,
@@ -13,6 +14,19 @@ export default function StudentAppShellLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const router = useRouter();
+
+  useEffect(() => {
+    fetch("/api/users/me")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && data.role === "STUDENT" && (!data.studentId || !data.department || !data.batch)) {
+          router.replace("/complete-profile");
+        }
+      })
+      .catch(() => {});
+  }, [router]);
+
   return (
     <ToastProvider>
       <div className="min-h-screen flex bg-[#F4F6F3] text-[#16231F] font-body">

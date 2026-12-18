@@ -33,3 +33,16 @@ export const resetPasswordSchema = z.object({
   token: z.string().min(1, "Token is required"),
   newPassword: passwordSchema,
 });
+
+export const completeProfileSchema = z.object({
+  name: z.string().trim().min(2, "Name must be at least 2 characters").max(80, "Name cannot exceed 80 characters"),
+  studentId: z.string().trim().min(3, "Student ID is required").max(30),
+  departmentId: z.string().min(1, "Department is required"),
+  batch: z.string().trim().min(2, "Batch is required").max(30),
+  phone: z
+    .string()
+    .trim()
+    .max(25, "Phone number cannot exceed 25 characters")
+    .optional()
+    .or(z.literal("")),
+});

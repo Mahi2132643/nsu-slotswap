@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Container } from "@/components/public/Container";
+import { GoogleAuthButton } from "@/components/public/GoogleAuthButton";
 
 interface Department {
   id: string;
@@ -32,6 +33,10 @@ export default function RegisterPage() {
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data && (data.name || data.email)) {
+          if (data.role === "STUDENT" && (!data.studentId || !data.department || !data.batch)) {
+            router.replace("/complete-profile");
+            return;
+          }
           router.replace(data.role === "ADMIN" ? "/admin" : "/dashboard");
         }
       })
@@ -161,6 +166,17 @@ export default function RegisterPage() {
                     {errorMessage}
                   </div>
                 )}
+
+                <div className="mb-4">
+                  <GoogleAuthButton label="Sign up with Google" />
+                  <div className="relative my-4 flex items-center">
+                    <div className="flex-grow border-t border-[#16231F]/10" />
+                    <span className="mx-3 text-[11px] uppercase tracking-wider text-[#16231F]/45 font-semibold">
+                      or register with email
+                    </span>
+                    <div className="flex-grow border-t border-[#16231F]/10" />
+                  </div>
+                </div>
 
                 <form onSubmit={handleSubmit} className="space-y-3.5">
                   <div>

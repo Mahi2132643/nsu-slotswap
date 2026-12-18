@@ -35,6 +35,15 @@ export const POST = handle(async (req: NextRequest) => {
     throw new AppError("INVALID_CREDENTIALS", 401, "Invalid email or password.");
   }
 
+  if (!user.passwordHash.startsWith("$argon2")) {
+    await verifyDummyPassword(parsed.password);
+    throw new AppError(
+      "INVALID_CREDENTIALS",
+      401,
+      "This account uses Google Sign-In. Please continue with Google or reset your password."
+    );
+  }
+
   const isValidPassword = await verifyPassword(user.passwordHash, parsed.password);
   if (!isValidPassword) {
     throw new AppError("INVALID_CREDENTIALS", 401, "Invalid email or password.");

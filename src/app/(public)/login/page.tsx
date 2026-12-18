@@ -4,15 +4,19 @@ import React, { Suspense, useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Container } from "@/components/public/Container";
+import { GoogleAuthButton } from "@/components/public/GoogleAuthButton";
 
 function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextParam = searchParams.get("next");
+  const oauthError = searchParams.get("error");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
-  const [errorMessage, setErrorMessage] = useState("");
+  const [status, setStatus] = useState<"idle" | "loading" | "error">(
+    oauthError ? "error" : "idle"
+  );
+  const [errorMessage, setErrorMessage] = useState(oauthError || "");
 
   // Guard: if already logged in, redirect away from /login
   useEffect(() => {
@@ -20,6 +24,10 @@ function LoginContent() {
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data && (data.name || data.email)) {
+          if (data.role === "STUDENT" && (!data.studentId || !data.department || !data.batch)) {
+            router.replace("/complete-profile");
+            return;
+          }
           router.replace(nextParam || (data.role === "ADMIN" ? "/admin" : "/dashboard"));
         }
       })
@@ -79,6 +87,17 @@ function LoginContent() {
                 {errorMessage}
               </div>
             )}
+
+            <div className="mb-5">
+              <GoogleAuthButton label="Continue with Google" nextPath={nextParam} />
+              <div className="relative my-4 flex items-center">
+                <div className="flex-grow border-t border-[#16231F]/10" />
+                <span className="mx-3 text-[11px] uppercase tracking-wider text-[#16231F]/45 font-semibold">
+                  or with email
+                </span>
+                <div className="flex-grow border-t border-[#16231F]/10" />
+              </div>
+            </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>

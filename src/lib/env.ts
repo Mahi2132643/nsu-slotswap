@@ -17,6 +17,8 @@ const envSchema = z.object({
   SMTP_FROM: z.string().default("SlotSwap <no-reply@slotswap.example>"),
   ADMIN_EMAIL: z.string().email().optional().default("admin@slotswap.example"),
   ADMIN_PASSWORD: z.string().min(8).optional().default("AdminPassword123"),
+  GOOGLE_CLIENT_ID: z.string().optional().default(""),
+  GOOGLE_CLIENT_SECRET: z.string().optional().default(""),
 });
 
 const parsed = envSchema.safeParse(process.env);
