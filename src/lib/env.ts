@@ -19,6 +19,8 @@ const envSchema = z.object({
   ADMIN_PASSWORD: z.string().min(8).optional().default("AdminPassword123"),
   GOOGLE_CLIENT_ID: z.string().optional().default(""),
   GOOGLE_CLIENT_SECRET: z.string().optional().default(""),
+  OPENROUTER_API_KEY: z.string().optional().default(""),
+  OPENROUTER_MODEL: z.string().optional().default("openai/gpt-4o-mini"),
 });
 
 const parsed = envSchema.safeParse(process.env);

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ToastProvider } from "@/components/app/Toast";
 import {
@@ -8,6 +8,7 @@ import {
   StudentTopBar,
   MobileBottomTabs,
 } from "@/components/app/NavigationShell";
+import { StudentAssistantWidget } from "@/components/app/StudentAssistantWidget";
 
 export default function StudentAppShellLayout({
   children,
@@ -15,13 +16,17 @@ export default function StudentAppShellLayout({
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  const [isStudent, setIsStudent] = useState(false);
 
   useEffect(() => {
     fetch("/api/users/me")
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (data && data.role === "STUDENT" && (!data.studentId || !data.department || !data.batch)) {
-          router.replace("/complete-profile");
+        if (data && data.role === "STUDENT") {
+          setIsStudent(true);
+          if (!data.studentId || !data.department || !data.batch) {
+            router.replace("/complete-profile");
+          }
         }
       })
       .catch(() => {});
@@ -43,6 +48,9 @@ export default function StudentAppShellLayout({
 
         {/* Mobile Bottom Tabs (< lg) */}
         <MobileBottomTabs />
+
+        {/* Student-only OpenRouter AI Assistant */}
+        <StudentAssistantWidget enabled={isStudent} />
       </div>
     </ToastProvider>
   );
