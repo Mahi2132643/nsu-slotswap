@@ -16,14 +16,14 @@ export default function StudentAppShellLayout({
   children: React.ReactNode;
 }) {
   const router = useRouter();
-  const [isStudent, setIsStudent] = useState(false);
+  const [studentUserId, setStudentUserId] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/users/me")
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data && data.role === "STUDENT") {
-          setIsStudent(true);
+          setStudentUserId(data.id);
           if (!data.studentId || !data.department || !data.batch) {
             router.replace("/complete-profile");
           }
@@ -50,7 +50,7 @@ export default function StudentAppShellLayout({
         <MobileBottomTabs />
 
         {/* Student-only OpenRouter AI Assistant */}
-        <StudentAssistantWidget enabled={isStudent} />
+        <StudentAssistantWidget enabled={Boolean(studentUserId)} userId={studentUserId} />
       </div>
     </ToastProvider>
   );

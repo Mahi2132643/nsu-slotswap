@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Maximize2, Minimize2, Send, Sparkles, X } from "lucide-react";
+import { Loader2, Maximize2, Minimize2, Send, Sparkles, Trash2, X } from "lucide-react";
 
 interface StructuredData {
   type: string;
@@ -22,29 +22,52 @@ const QUICK_PROMPTS = [
   "Show my requests and swaps",
 ];
 
-const THINKING_PHRASES = [
-  "Reading your request",
-  "Checking your routine",
-  "Scanning course sections",
-  "Validating schedule clashes",
-  "Searching swap cycles",
-  "Putting everything together",
-];
+function getThinkingPhrases(prompt: string): string[] {
+  const q = prompt.toLowerCase();
 
-function ThinkingIndicator() {
-  const [phraseIndex, setPhraseIndex] = useState(() =>
-    Math.floor(Math.random() * THINKING_PHRASES.length)
-  );
+  if (/\b(profile|name|phone|batch|department|dept|preference|preferred|notify|visibility)\b/.test(q)) {
+    return [
+      "Loading your profile",
+      "Validating profile details",
+      "Updating your preferences",
+    ];
+  }
+
+  if (/\b(swap|request|match|confirm|accept|cancel|decline|suggestion)\b/.test(q)) {
+    return [
+      "Checking your swap requests",
+      "Validating schedule clashes",
+      "Scanning swap cycles",
+      "Finalizing swap action",
+    ];
+  }
+
+  if (/\b(routine|add|drop|remove|course|section|available|clash|schedule)\b/.test(q)) {
+    return [
+      "Checking your routine",
+      "Scanning course sections",
+      "Checking for schedule clashes",
+      "Preparing section details",
+    ];
+  }
+
+  return [
+    "Reading your request",
+    "Checking your SlotSwap data",
+    "Preparing your response",
+  ];
+}
+
+function ThinkingIndicator({ prompt }: { prompt: string }) {
+  const phrases = getThinkingPhrases(prompt);
+  const [stepIndex, setStepIndex] = useState(0);
   const [dotCount, setDotCount] = useState(1);
 
   useEffect(() => {
+    setStepIndex(0);
     const phraseTimer = setInterval(() => {
-      setPhraseIndex((prev) => {
-        let next = Math.floor(Math.random() * THINKING_PHRASES.length);
-        if (next === prev) next = (prev + 1) % THINKING_PHRASES.length;
-        return next;
-      });
-    }, 1800);
+      setStepIndex((prev) => (prev + 1) % phrases.length);
+    }, 1600);
 
     const dotTimer = setInterval(() => {
       setDotCount((prev) => (prev % 3) + 1);
@@ -54,9 +77,9 @@ function ThinkingIndicator() {
       clearInterval(phraseTimer);
       clearInterval(dotTimer);
     };
-  }, []);
+  }, [prompt, phrases.length]);
 
-  const showSpinner = phraseIndex % 2 === 0;
+  const showSpinner = stepIndex % 2 === 0;
 
   return (
     <div className="inline-flex items-center gap-2 rounded-[10px] bg-white border border-[#16231F]/15 px-3 py-2 text-[11px] text-[#16231F]/75 shadow-xs">
@@ -70,7 +93,7 @@ function ThinkingIndicator() {
         </span>
       )}
       <span>
-        {THINKING_PHRASES[phraseIndex]}
+        {phrases[stepIndex]}
         <span className="inline-block w-4 text-left">{".".repeat(dotCount)}</span>
       </span>
     </div>
@@ -469,20 +492,65 @@ function StructuredCards({
   return null;
 }
 
-export function StudentAssistantWidget({ enabled }: { enabled: boolean }) {
+const INITIAL_MESSAGES: ChatMessage[] = [
+  {
+    role: "assistant",
+    content:
+      "Hi! I can help you view available courses, update your routine or profile, send a swap request, or confirm/cancel requests.",
+  },
+];
+
+const MAX_STORED_MESSAGES = 40;
+
+export function StudentAssistantWidget({
+  enabled,
+  userId,
+}: {
+  enabled: boolean;
+  userId?: string | null;
+}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      role: "assistant",
-      content:
-        "Hi! I can help you view available courses, update your routine or profile, send a swap request, or confirm/cancel requests.",
-    },
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_MESSAGES);
+  const [hydratedKey, setHydratedKey] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
+
+  const storageKey = userId ? `slotswap_ai_history_${userId}` : null;
+
+  useEffect(() => {
+    if (!storageKey) return;
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (raw) {
+        const parsed = JSON.parse(raw) as ChatMessage[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setMessages(parsed.slice(-MAX_STORED_MESSAGES));
+        } else {
+          setMessages(INITIAL_MESSAGES);
+        }
+      } else {
+        setMessages(INITIAL_MESSAGES);
+      }
+    } catch {
+      setMessages(INITIAL_MESSAGES);
+    }
+    setHydratedKey(storageKey);
+  }, [storageKey]);
+
+  useEffect(() => {
+    if (!storageKey || hydratedKey !== storageKey) return;
+    try {
+      localStorage.setItem(
+        storageKey,
+        JSON.stringify(messages.slice(-MAX_STORED_MESSAGES))
+      );
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [messages, storageKey, hydratedKey]);
 
   useEffect(() => {
     if (open) {
@@ -491,6 +559,17 @@ export function StudentAssistantWidget({ enabled }: { enabled: boolean }) {
   }, [messages, open]);
 
   if (!enabled) return null;
+
+  const clearHistory = () => {
+    setMessages(INITIAL_MESSAGES);
+    if (storageKey) {
+      try {
+        localStorage.removeItem(storageKey);
+      } catch {
+        // ignore
+      }
+    }
+  };
 
   const sendMessage = async (text: string) => {
     const trimmed = text.trim();
@@ -509,7 +588,9 @@ export function StudentAssistantWidget({ enabled }: { enabled: boolean }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          messages: nextMessages.map((m) => ({ role: m.role, content: m.content })),
+          messages: nextMessages
+            .slice(-20)
+            .map((m) => ({ role: m.role, content: m.content })),
         }),
       });
       const data = await res.json();
@@ -581,6 +662,15 @@ export function StudentAssistantWidget({ enabled }: { enabled: boolean }) {
             <div className="flex items-center gap-1">
               <button
                 type="button"
+                onClick={clearHistory}
+                title="Clear chat history"
+                aria-label="Clear chat history"
+                className="p-1 rounded-[6px] hover:bg-white/15 transition cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
                 onClick={() => setExpanded((v) => !v)}
                 aria-label={expanded ? "Shrink AI assistant" : "Expand AI assistant"}
                 className="hidden sm:inline-flex p-1 rounded-[6px] hover:bg-white/15 transition cursor-pointer"
@@ -648,7 +738,13 @@ export function StudentAssistantWidget({ enabled }: { enabled: boolean }) {
                 )}
               </div>
             ))}
-            {sending && <ThinkingIndicator />}
+            {sending && (
+              <ThinkingIndicator
+                prompt={
+                  [...messages].reverse().find((m) => m.role === "user")?.content ?? ""
+                }
+              />
+            )}
             <div ref={endRef} />
           </div>
 
