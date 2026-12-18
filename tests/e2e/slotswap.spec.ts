@@ -29,13 +29,17 @@ test.describe("SlotSwap E2E", () => {
     await expect(page).toHaveURL(/\/dashboard/);
 
     await page.goto("/routine");
-    await expect(page.getByText(/CSE327|CSE311|MAT216/i).first()).toBeVisible();
+    await expect(
+      page.getByText(/CSE327|CSE311|MAT216/i).filter({ visible: true }).first()
+    ).toBeVisible();
 
     await page.goto("/requests/new");
     await expect(page.getByText(/Create swap request/i)).toBeVisible();
 
     await page.goto("/swaps/swap-star-3way");
-    await expect(page.getByText(/CSE327/i).first()).toBeVisible();
+    await expect(
+      page.getByText(/CSE327/i).filter({ visible: true }).first()
+    ).toBeVisible();
   });
 
   test("admin login and /admin/users reliability column", async ({ page }) => {
@@ -47,6 +51,6 @@ test.describe("SlotSwap E2E", () => {
     await expect(page).toHaveURL(/\/admin/);
 
     await page.goto("/admin/users");
-    await expect(page.getByText(/100%/)).toBeVisible();
+    await expect(page.getByText(/100%/).first()).toBeVisible();
   });
 });
